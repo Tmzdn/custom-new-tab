@@ -8,7 +8,6 @@ const DailyPlanner = () => {
   const { user, signOut } = useAuth();
   const [tasks, setTasks] = useState([]);
   const [newTask, setNewTask] = useState('');
-  const [lastResetDate, setLastResetDate] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [editingText, setEditingText] = useState('');
   const [loading, setLoading] = useState(true);
@@ -50,14 +49,10 @@ const DailyPlanner = () => {
             }
 
             setTasks([]);
-            setLastResetDate(today);
           } else {
             // Same day - load existing tasks
             setTasks(data);
-            setLastResetDate(today);
           }
-        } else {
-          setLastResetDate(today);
         }
       } catch (error) {
         console.error('Error in loadTasks:', error);
