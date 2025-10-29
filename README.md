@@ -1,6 +1,6 @@
 # Custom New Tab Dashboard
 
-A modern, responsive dashboard that combines daily task planning with quick access to essential tools. Built with React and Tailwind CSS.
+A modern, responsive dashboard that combines daily task planning with quick access to essential tools. Built with React, Tailwind CSS, and Supabase for device-independent task synchronization.
 
 ## Features
 
@@ -8,9 +8,10 @@ A modern, responsive dashboard that combines daily task planning with quick acce
 - **Dynamic Heading**: Transforms from "What are we going to do today?" to "Today's Tasks" when tasks are added
 - **Task Management**: Add, complete, and delete tasks with a clean interface
 - **Drag & Drop**: Reorder tasks by dragging them
-- **Persistence**: Tasks are saved to localStorage and persist throughout the day
+- **Cloud Sync**: Tasks are saved to Supabase and sync across all your devices
 - **Daily Reset**: All tasks are automatically cleared at the start of a new calendar day
 - **Visual Feedback**: Completed tasks get strikethrough and fade effects
+- **Google Authentication**: Secure login with your Google account
 
 ### Quick Links Section
 - **Six Essential Tools**: Pre-configured links to your most-used applications
@@ -34,16 +35,58 @@ A modern, responsive dashboard that combines daily task planning with quick acce
 
 ## Installation
 
-1. **Clone or download** this repository
-2. **Install dependencies**:
+### 1. Clone and Install Dependencies
+
+```bash
+# Clone the repository
+git clone <repository-url>
+cd custom-new-tab
+
+# Install dependencies
+npm install
+```
+
+### 2. Set Up Supabase
+
+1. **Create a Supabase account** at [https://supabase.com](https://supabase.com)
+
+2. **Create a new project** in your Supabase dashboard
+
+3. **Set up the database**:
+   - Go to the SQL Editor in your Supabase dashboard
+   - Copy the contents of `supabase-schema.sql` from this repository
+   - Paste and run the SQL script to create the tables and security policies
+
+4. **Enable Google OAuth**:
+   - Go to Authentication > Providers in your Supabase dashboard
+   - Enable the Google provider
+   - Add your Google OAuth credentials (Client ID and Client Secret)
+   - Configure authorized redirect URLs (add your app URL, e.g., `http://localhost:3000`)
+
+5. **Get your Supabase credentials**:
+   - Go to Project Settings > API in your Supabase dashboard
+   - Copy your Project URL and anon/public key
+
+### 3. Configure Environment Variables
+
+1. Create a `.env` file in the root directory:
    ```bash
-   npm install
+   cp .env.example .env
    ```
-3. **Start the development server**:
-   ```bash
-   npm start
+
+2. Edit `.env` and add your Supabase credentials:
    ```
-4. **Open your browser** to `http://localhost:3000`
+   REACT_APP_SUPABASE_URL=your-project-url.supabase.co
+   REACT_APP_SUPABASE_ANON_KEY=your-anon-key-here
+   ```
+
+### 4. Start the Development Server
+
+```bash
+npm start
+```
+
+Open your browser to `http://localhost:3000`
 
 ## Build for Production
 
@@ -62,13 +105,27 @@ To use this as your browser's new tab page:
 ## Technical Details
 
 ### Key Components
-- **DailyPlanner**: Handles task management with localStorage persistence
+- **DailyPlanner**: Handles task management with Supabase cloud storage
 - **QuickLinks**: Displays the grid of quick access tiles
 - **App**: Main layout component with responsive design
+- **AuthContext**: Manages authentication state and user sessions
+- **Login**: Google OAuth login interface
 
-### LocalStorage Structure
-- `tasks`: Array of task objects with completion status
-- `lastResetDate`: Date string to track daily resets
+### Database Structure (Supabase)
+- **tasks table**: Stores user tasks with the following fields:
+  - `id`: UUID primary key
+  - `user_id`: Reference to authenticated user
+  - `text`: Task description
+  - `completed`: Boolean completion status
+  - `order_position`: Integer for drag-and-drop ordering
+  - `created_at`: Timestamp
+  - `updated_at`: Auto-updating timestamp
+  - `last_reset_date`: Date for daily reset tracking
+
+### Authentication
+- Google OAuth via Supabase Auth
+- Row Level Security (RLS) ensures users only see their own tasks
+- Session persistence across browser restarts
 
 ### Responsive Breakpoints
 - **Mobile**: 2 columns for quick links
